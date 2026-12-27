@@ -1,14 +1,26 @@
 name: Validar arquivos
+
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   configuration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: bash -n scripts/start-vm.sh && bash -n scripts/check-host.sh
+      - name: Checkout
+        uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+
+      - name: Validar scripts
+        run: |
+          bash -n scripts/start-vm.sh
+          bash -n scripts/check-host.sh
+
       - name: Validar Compose
         run: CLOUD_PC_PASSWORD_HASH=VALIDACAO docker compose config --quiet
