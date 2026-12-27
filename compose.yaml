@@ -1,0 +1,40 @@
+services:
+  pc:
+    build: .
+    restart: "on-failure:3"
+    devices:
+      - /dev/kvm:/dev/kvm
+    environment:
+      VM_RAM_MB: ${VM_RAM_MB:-4096}
+      VM_CORES: ${VM_CORES:-2}
+      VM_DISK_GB: ${VM_DISK_GB:-64}
+      VM_INSTALL: ${VM_INSTALL:-0}
+    volumes:
+      - ./data:/data
+      - ./iso:/iso:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6080/vnc.html', timeout=3).close()"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    stop_grace_period: 90s
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      pc:
+        condition: service_healthy
+    environment:
+      CLOUD_PC_SITE: ${CLOUD_PC_SITE:-:80}
+      CLOUD_PC_USER: ${CLOUD_PC_USER:-owner}
+      CLOUD_PC_PASSWORD_HASH: ${CLOUD_PC_PASSWORD_HASH:?configure authentication in .env}
+    ports:
+      - "${CLOUD_PC_BIND:-127.0.0.1}:${CLOUD_PC_HTTP_PORT:-8080}:80"
+      - "${CLOUD_PC_BIND:-127.0.0.1}:${CLOUD_PC_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,7 @@
+.git
+.env
+data
+iso
+*.iso
+*.qcow2
+*.img

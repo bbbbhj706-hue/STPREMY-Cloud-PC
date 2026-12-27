@@ -1,0 +1,16 @@
+{$CLOUD_PC_SITE} {
+    basic_auth {
+        {$CLOUD_PC_USER} {$CLOUD_PC_PASSWORD_HASH}
+    }
+
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        Cache-Control no-store
+    }
+
+    @home path /
+    redir @home /vnc.html?autoconnect=1&resize=scale&path=websockify 302
+    reverse_proxy pc:6080
+}

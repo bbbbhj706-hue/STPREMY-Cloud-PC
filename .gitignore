@@ -1,0 +1,9 @@
+.env
+data/
+iso/
+*.iso
+*.qcow2
+*.img
+*.fd
+*.pem
+*.key
